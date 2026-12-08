@@ -28,7 +28,7 @@ zmax = 100;          % Total propagation distance (km)
 
 % Grid and Numerical Steps
 dt = t_range / nt;
-dz = zmax / nz;
+dz = zmax / (nz - 1);
 t = linspace(-t_range/2, t_range/2, nt);
 z = linspace(0, zmax, nz);
 f = (1/dt) * linspace(-0.5, 0.5-1/nt, nt);
@@ -130,7 +130,7 @@ for case_idx = 1:num_cases
         
         % Step 2: Loss (Half step)
         if current_case.alpha ~= 0
-            A = A * exp(-current_case.alpha * dz / 2);
+            A = A * exp(-current_case.alpha * dz / 4);  % half-step (dz/2) of -alpha/2 amplitude decay
         end
         
         % Step 3: Nonlinear step (Time domain)
@@ -141,7 +141,7 @@ for case_idx = 1:num_cases
         
         % Step 4: Loss (Half step)
         if current_case.alpha ~= 0
-            A = A * exp(-current_case.alpha * dz / 2);
+            A = A * exp(-current_case.alpha * dz / 4);  % half-step (dz/2) of -alpha/2 amplitude decay
         end
         
         % Step 5: Half-dispersion step (Linear)
@@ -284,13 +284,13 @@ fprintf('Soliton Order: N = sqrt(LD/LNL) = %.4f\n\n', sqrt(LD/LNL));
 
 % Nonlinear and Dispersion phase
 phi_NL = gamma_value * P0 * zmax;
-phi_disp = beta2_value * (T0^2 / 2) * (1/T0^2) * zmax / 2;
+phi_disp = abs(beta2_value) * zmax / (2 * T0^2);  % dimensionless zmax / (2*LD)
 
 fprintf('Maximum Nonlinear Phase: φ_NL = %.4f rad\n', phi_NL);
 fprintf('Maximum Dispersion Phase: φ_disp = %.4f rad\n\n', phi_disp);
 
-% Fundamental Soliton Power Calculation: P0 = T0^2 / (|β₂| * γ)
-P0_soliton = T0^2 / (abs(beta2_value) * gamma_value);
+% Fundamental Soliton Power Calculation: P0_soliton = |β₂| / (γ * T0^2)
+P0_soliton = abs(beta2_value) / (gamma_value * T0^2);
 fprintf('Power for Fundamental Soliton (N=1): P₀ = %.4f W\n', P0_soliton);
 fprintf('Current Power: P₀ = %.4f W\n', P0);
 fprintf('Soliton Number: N = sqrt(P₀/P₀_soliton) = %.4f\n\n', sqrt(P0/P0_soliton));
